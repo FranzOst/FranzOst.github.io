@@ -29,11 +29,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0 # the drift check compares commits
+          fetch-depth: 0 # the sitemap's dates come from the git history
       - uses: actions/setup-python@v7
         with:
           python-version: "3.x"
       - run: pip install beautifulsoup4 lxml
+      - run: python -m unittest discover -s _tools
+      # Validate the links that the site-index workflow will actually publish.
+      - run: python _tools/build_site_index.py
       - run: python _tools/check_site.py drift internal
 
   links:

@@ -96,6 +96,8 @@ dd > p:last-child { margin-bottom: 0; }
 /* Math: wide displays scroll inside the column */
 .mathjax-block, .mathjax-env { display: block; overflow-x: auto; overflow-y: hidden; padding: 0.15rem 0; }
 mjx-container { font-style: normal; }
+/* Hidden MathML can be wider than the visible formula. */
+.mathjax-inline mjx-assistive-mml { max-width: 100%; max-height: 100%; }
 .tex-macros { display: none; }
 
 /* Figures */
@@ -139,6 +141,15 @@ section.footnotes { margin-top: 3rem; font-size: 0.9rem; line-height: 1.5; }
 @media (max-width: 600px) {
   body { font-size: 16px; }
   .paper-header h1 { font-size: 1.6rem; }
+
+  /* Keep the math baseline and leave room for overhanging glyphs. */
+  .mathjax-inline {
+    display: inline-flex;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 0.25em;
+    margin: -0.25em;
+  }
 }
 
 @media print {

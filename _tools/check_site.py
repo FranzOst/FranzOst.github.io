@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
 """Checks for the site. Each one exits with code 1 when it finds a problem.
 
-    python _tools/check_site.py drift       PDFs that changed after their HTML version was built
+    python _tools/check_site.py drift       PDF hashes recorded in the HTML editions
     python _tools/check_site.py internal    links to files and anchors inside the site
     python _tools/check_site.py external    links to other sites (needs network access)
 
 Several checks can be named in one call. `--report FILE` also writes the
 findings as Markdown, which the scheduled GitHub workflow posts as an issue.
 
-drift     For every paper in _tools/papers.toml, the last commit that changed
-          papers/<pdf> must be contained in the last commit that changed
-          papers/<slug>/. Otherwise the PDF was replaced without rebuilding
-          the HTML version. Uncommitted changes to the PDF count as a change.
+drift     Each HTML edition must record the SHA-256 of its published PDF.
+          Only finish_paper.py records the hash after a fresh export.
 internal  Every relative href/src in index.html, llms.txt and the paper pages
           must point to an existing file, and every #anchor to an existing id.
 external  Every http(s) link is fetched. 404, 410 and unknown hosts are
@@ -23,9 +21,9 @@ external  Every http(s) link is fetched. 404, 410 and unknown hosts are
 from __future__ import annotations
 
 import argparse
+import hashlib
 import re
 import socket
-import subprocess
 import sys
 import tomllib
 import urllib.error
@@ -35,15 +33,11 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 
+from build_site_index import SITE, local_path
+
 ROOT = Path(__file__).resolve().parent.parent
-TOOLS = ROOT / "_tools"
-SITE_HOSTS = {"franzostrizek.com", "www.franzostrizek.com"}
 USER_AGENT = "Mozilla/5.0 (compatible; site-link-check)"
 UNVERIFIABLE = {401, 403, 405, 406, 408, 418, 429, 999}
-
-
-def git(*args: str) -> str:
-    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
 
 
 # --------------------------------------------------------------------------
@@ -52,7 +46,7 @@ def git(*args: str) -> str:
 
 def check_drift() -> tuple[list[str], list[str]]:
     problems = []
-    papers = tomllib.loads((TOOLS / "papers.toml").read_text(encoding="utf-8"))
+    papers = tomllib.loads((ROOT / "_tools/papers.toml").read_text(encoding="utf-8"))
     for slug, cfg in papers.items():
         pdf, page = f"papers/{cfg['pdf']}", f"papers/{slug}"
         if not (ROOT / page / "index.html").exists():
@@ -61,22 +55,13 @@ def check_drift() -> tuple[list[str], list[str]]:
         if not (ROOT / pdf).exists():
             problems.append(f"`{pdf}` is missing, but `{slug}` is listed in `_tools/papers.toml`.")
             continue
-        advice = f"Rebuild the HTML version of `{slug}` with build_paper.py."
-        if git("status", "--porcelain", "--", pdf) and not git("status", "--porcelain", "--", page):
-            problems.append(f"`{pdf}` has uncommitted changes, but `{page}/` does not. {advice}")
-            continue
-        pdf_commit = git("log", "-1", "--format=%H", "--", pdf)
-        page_commit = git("log", "-1", "--format=%H", "--", page)
-        if not pdf_commit or not page_commit:
-            continue  # not committed yet: nothing to compare
-        contained = subprocess.run(["git", "merge-base", "--is-ancestor", pdf_commit, page_commit],
-                                   cwd=ROOT).returncode == 0
-        if not contained:
-            pdf_date = git("log", "-1", "--format=%cs", "--", pdf)
-            page_date = git("log", "-1", "--format=%cs", "--", page)
+        html = (ROOT / page / "index.html").read_text(encoding="utf-8")
+        main = BeautifulSoup(html, "lxml").main
+        recorded = main.get("data-pdf-sha256") if main else None
+        if recorded != hashlib.sha256((ROOT / pdf).read_bytes()).hexdigest():
             problems.append(
-                f"`{pdf}` was last changed on {pdf_date} (commit {pdf_commit[:7]}), after the HTML "
-                f"version in `{page}/` was last built ({page_date}, commit {page_commit[:7]}). {advice}"
+                f"`{page}/index.html` has a missing or outdated hash for `{pdf}`. "
+                f"Export the matching HTML with build_paper.py and run `python _tools/finish_paper.py {slug}`."
             )
     return problems, []
 
@@ -108,20 +93,16 @@ def all_links() -> list[tuple[Path, str]]:
 
 def local_target(source: Path, link: str) -> tuple[Path, str] | None:
     """The file and fragment a link points to inside this site, or None for an outside link."""
-    parts = urllib.parse.urlsplit(link)
-    if parts.scheme in ("http", "https"):
-        if parts.netloc.lower() not in SITE_HOSTS:
-            return None
-        target = ROOT / urllib.parse.unquote(parts.path).lstrip("/")
-    elif parts.scheme or link.startswith("//"):
+    # Resolve relative URLs against the source page before mapping / to the site root.
+    base = f"{SITE}/{source.relative_to(ROOT).as_posix()}"
+    url = urllib.parse.urljoin(base, link)
+    relative = local_path(url)
+    if relative is None:
         return None
-    elif not parts.path:
-        target = source
-    else:
-        target = (source.parent / urllib.parse.unquote(parts.path)).resolve()
+    target = ROOT / relative
     if target.is_dir():
         target = target / "index.html"
-    return target, urllib.parse.unquote(parts.fragment)
+    return target, urllib.parse.unquote(urllib.parse.urlsplit(url).fragment)
 
 
 def check_internal() -> tuple[list[str], list[str]]:
@@ -196,7 +177,7 @@ def check_external() -> tuple[list[str], list[str]]:
 # --------------------------------------------------------------------------
 
 CHECKS = {
-    "drift": ("PDFs that changed after their HTML version was built", check_drift),
+    "drift": ("HTML editions with missing or outdated PDF hashes", check_drift),
     "internal": ("Broken links inside the site", check_internal),
     "external": ("Broken links to other sites", check_external),
 }

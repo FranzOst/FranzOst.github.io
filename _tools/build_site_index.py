@@ -10,9 +10,8 @@ its <article class="paper"> entries and writes
   sitemap.xml   the home page, the HTML papers and the local PDFs
   robots.txt    allows everything and points to the sitemap (kept if it exists)
 
-Run it after editing index.html. The paper build (build_paper.py, kept outside
-this repository) runs it automatically,
-and so does the "Site index" GitHub workflow on every push to master.
+Run it after editing index.html. Both finish_paper.py and the "Site index"
+workflow run it automatically. Index generation never updates PDF hashes.
 """
 
 from __future__ import annotations
@@ -21,12 +20,14 @@ import datetime as dt
 import re
 import subprocess
 from pathlib import Path
+from urllib.parse import unquote, urldefrag, urljoin, urlsplit
 from xml.sax.saxutils import escape
 
 from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://franzostrizek.com"
+SITE_HOSTS = {urlsplit(SITE).hostname, "www.franzostrizek.com"}
 
 
 def squeeze(text: str) -> str:
@@ -34,11 +35,14 @@ def squeeze(text: str) -> str:
 
 
 def absolute(href: str) -> str:
-    return href if re.match(r"^[a-z]+:", href) else f"{SITE}/{href.lstrip('/')}"
+    return urljoin(f"{SITE}/", href)
 
 
-def is_local(href: str) -> bool:
-    return not re.match(r"^[a-z]+:", href)
+def local_path(href: str) -> str | None:
+    parts = urlsplit(absolute(href))
+    if parts.scheme not in ("http", "https") or parts.hostname not in SITE_HOSTS:
+        return None
+    return unquote(parts.path).lstrip("/")
 
 
 def last_modified(path: Path) -> str:
@@ -62,18 +66,32 @@ def read_papers(soup: BeautifulSoup) -> list[dict]:
     for article in soup.select("article.paper"):
         heading = article.find("h3")
         section = article.find_previous("h2")
-        title_link = heading.find("a")
-        links = []
-        for link in article.select("p.links a[href]"):
-            links.append((squeeze(link.get_text()), link["href"]))
+        title_link = heading.find("a", href=True, recursive=False)
+        link_tags = article.select("p.links a[href]")
+        links = [(squeeze(link.get_text()), link["href"]) for link in link_tags]
         coauthors = [squeeze(a.get_text()) for a in heading.select(".coauthors a")]
 
         def text_of(selector: str) -> str:
             node = article.select_one(selector)
             return squeeze(node.get_text()) if node else ""
 
-        html = next((href for label, href in links if is_local(href) and href.endswith("/")), None)
-        pdf = next((href for label, href in links if is_local(href) and href.endswith(".pdf")), None)
+        # The links paragraph is optional. The title alone can link to the paper.
+        html = pdf = None
+        for link in [title_link, *link_tags]:
+            if link is None:
+                continue
+            href = link["href"]
+            path = local_path(href)
+            if not path:
+                continue
+            # Match both the automatic slides icon and an explicit slides link.
+            if (path.lower().endswith("slides.pdf") or "slides" in link.get("class", [])
+                    or squeeze(link.get_text()).lower() == "slides"):
+                continue
+            if path.endswith("/") and not html:
+                html = href
+            if path.lower().endswith(".pdf") and not pdf:
+                pdf = href
         papers.append({
             "section": squeeze(section.get_text()) if section else "Papers",
             "title": squeeze(title_link.get_text() if title_link else heading.get_text()),
@@ -117,32 +135,39 @@ def write_llms(soup: BeautifulSoup, papers: list[dict]) -> None:
             notes.append(paper["tagline"])
         if paper["date"]:
             notes.append(f"This version: {paper['date']}.")
-        others, seen = [], {main}
+        others, seen = [], {absolute(main)} if main else set()
         for label, href in paper["links"]:
-            if href not in seen:
-                seen.add(href)
-                others.append(f"[{label}]({absolute(href)})")
+            url = absolute(href)
+            if url not in seen:
+                seen.add(url)
+                others.append(f"[{label}]({url})")
+        if paper["pdf"] and absolute(paper["pdf"]) not in seen:
+            others.append(f"[PDF]({absolute(paper['pdf'])})")
         if others:
             notes.append("Also: " + ", ".join(others) + ".")
-        entry = f"- [{paper['title']}]({absolute(main)})"
+        entry = f"- [{paper['title']}]({absolute(main)})" if main else f"- {paper['title']}"
         lines.append(entry + (": " + " ".join(notes) if notes else ""))
     (ROOT / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def write_sitemap(soup: BeautifulSoup, papers: list[dict]) -> int:
     entries = [(f"{SITE}/", ROOT / "index.html")]
-    seen = set()
+    seen = {f"{SITE}/"}
     hrefs = [p["html"] for p in papers] + [p["pdf"] for p in papers]
     hrefs += [a["href"] for a in soup.select("a.social-link-item[href]")]
     for href in hrefs:
-        if not href or not is_local(href) or href in seen:
+        if not href:
             continue
-        seen.add(href)
-        path = ROOT / href
-        if href.endswith("/"):
+        url = urldefrag(absolute(href)).url
+        relative = local_path(url)
+        if not relative or url in seen:
+            continue
+        seen.add(url)
+        path = ROOT / relative
+        if path.is_dir():
             path = path / "index.html"
-        if path.exists():
-            entries.append((absolute(href), path))
+        if path.is_file():
+            entries.append((url, path))
     body = "\n".join(
         f"  <url><loc>{escape(url)}</loc><lastmod>{last_modified(path)}</lastmod></url>"
         for url, path in entries

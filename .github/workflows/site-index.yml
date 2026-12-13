@@ -1,5 +1,5 @@
 # Regenerates llms.txt and sitemap.xml from index.html whenever the home page,
-# a paper or the CV changes on master, and commits the result if it differs.
+# a paper or the CV changes on master, then publishes any generated changes.
 #
 # The HTML versions of the papers are NOT built here: that needs LyX, TeX Live
 # and the paper sources, which live outside this repository. They are built
@@ -13,12 +13,16 @@ on:
       - index.html
       - papers/**
       - CV_Ostrizek.pdf
+      - llms.txt
+      - sitemap.xml
+      - robots.txt
       - _tools/build_site_index.py
       - .github/workflows/site-index.yml
   workflow_dispatch:
 
 permissions:
   contents: write
+  pages: write
 
 concurrency:
   group: site-index
@@ -26,10 +30,12 @@ concurrency:
 
 jobs:
   regenerate:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: master # queued runs should use the latest version
           fetch-depth: 0 # the sitemap's dates come from the git history
 
       - uses: actions/setup-python@v7
@@ -41,6 +47,7 @@ jobs:
       - run: python _tools/build_site_index.py
 
       - name: Commit the result if it changed
+        id: index
         run: |
           git add llms.txt sitemap.xml robots.txt
           if git diff --cached --quiet; then
@@ -50,4 +57,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Regenerate llms.txt and sitemap.xml"
-          git push
+          git push origin HEAD:master
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      # A push with GITHUB_TOKEN does not start a branch-based Pages build.
+      # Allow a rerun to recover if the push succeeded but this request failed.
+      - name: Request a Pages build of the updated master branch
+        if: steps.index.outputs.pushed == 'true' || github.event_name == 'workflow_dispatch' || github.run_attempt > 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"

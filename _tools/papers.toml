@@ -8,8 +8,11 @@
 #   date      optional, YYYY-MM-DD, overrides the date in the source
 #   engine    optional, "lualatex" or "pdflatex", overrides auto-detection
 #
-# The pages are built with build_paper.py, which is kept outside this repository:
+# Update the published PDF first. Export the same version with the external
+# builder, then finish the page here to fix references and record the PDF hash.
 #   python <path>/build_paper.py <slug> [path to .lyx or .tex]
+#   python _tools/finish_paper.py <slug>
+#   python _tools/check_site.py drift internal
 
 [atom]
 pdf = "atom.pdf"
