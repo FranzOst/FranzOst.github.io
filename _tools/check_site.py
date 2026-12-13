@@ -9,7 +9,8 @@ Several checks can be named in one call. `--report FILE` also writes the
 findings as Markdown, which the scheduled GitHub workflow posts as an issue.
 
 drift     Each HTML edition must record the SHA-256 of its published PDF.
-          Only finish_paper.py records the hash after a fresh export.
+          The external builder records it on export. finish_paper.py refuses
+          a page whose recorded hash differs from the PDF.
 internal  Every relative href/src in index.html, llms.txt and the paper pages
           must point to an existing file, and every #anchor to an existing id.
 external  Every http(s) link is fetched. 404, 410 and unknown hosts are
