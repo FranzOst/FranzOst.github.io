@@ -25,3 +25,8 @@ pdf = "atom.pdf"
 authors = ["Franz Ostrizek"]
 date = 2026-12-13
 keywords = ["mean-preserving contractions", "extreme points", "exposed points", "bi-pooling", "information design", "Bayesian persuasion", "majorization"]
+
+[vague]
+pdf = "vague.pdf"
+authors = ["Franz Ostrizek"]
+date = 2026-10-05
