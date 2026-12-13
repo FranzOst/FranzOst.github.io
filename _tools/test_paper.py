@@ -38,8 +38,12 @@ class PaperTests(unittest.TestCase):
         self.pdf.write_bytes(b"first version")
         self.page.write_text(EXPORT, encoding="utf-8")
 
+    def fresh_export(self):
+        digest = hashlib.sha256(self.pdf.read_bytes()).hexdigest()
+        return EXPORT.replace('<main ', f'<main data-pdf-sha256="{digest}" ')
+
     def test_finish_targets_the_display_and_preserves_math(self):
-        result = finish(EXPORT, self.pdf)
+        result = finish(self.fresh_export(), self.pdf)
         self.assertEqual(finish(result, self.pdf), result)
         soup = BeautifulSoup(result, "lxml")
         for link in soup.select("a[href]"):
@@ -50,9 +54,13 @@ class PaperTests(unittest.TestCase):
         self.assertIn("and ———,", soup.dd.text)
         self.assertEqual(soup.main["data-pdf-sha256"], hashlib.sha256(self.pdf.read_bytes()).hexdigest())
 
+    def test_finish_rejects_an_unstamped_page(self):
+        self.assertTrue(check_site.check_drift()[0])
+        with self.assertRaisesRegex(ValueError, "Export the HTML again"):
+            finish(EXPORT, self.pdf)
+
     def test_drift_requires_a_fresh_export(self):
-        self.assertTrue(check_site.check_drift()[0])  # missing hash
-        stamped = finish(EXPORT, self.pdf)
+        stamped = finish(self.fresh_export(), self.pdf)
         self.page.write_text(stamped, encoding="utf-8")
         self.assertEqual(check_site.check_drift(), ([], []))
         self.pdf.write_bytes(b"replacement")
@@ -60,5 +68,5 @@ class PaperTests(unittest.TestCase):
         self.assertTrue(check_site.check_drift()[0])
         with self.assertRaisesRegex(ValueError, "Export the HTML again"):
             finish(stamped, self.pdf)
-        self.page.write_text(finish(EXPORT, self.pdf), encoding="utf-8")
+        self.page.write_text(finish(self.fresh_export(), self.pdf), encoding="utf-8")
         self.assertEqual(check_site.check_drift(), ([], []))

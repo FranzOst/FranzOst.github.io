@@ -14,9 +14,9 @@ drift     Each HTML edition must record the SHA-256 of its published PDF.
 internal  Every relative href/src in index.html, llms.txt and the paper pages
           must point to an existing file, and every #anchor to an existing id.
 external  Every http(s) link is fetched. 404, 410 and unknown hosts are
-          reported as broken. Sites that refuse automated requests (403, 429,
-          5xx, timeouts), which includes most journal publishers, are listed
-          as "could not be verified" and do not fail the check.
+          reported as broken. Temporary DNS failures, timeouts and sites that
+          refuse automated requests are retried and listed as unverified if
+          the second request also fails for one of these reasons.
 """
 
 from __future__ import annotations
@@ -146,7 +146,7 @@ def fetch(url: str) -> tuple[str, str]:
             return "broken", f"HTTP {error.code}"
         except urllib.error.URLError as error:
             reason = error.reason
-            if isinstance(reason, socket.gaierror):
+            if isinstance(reason, socket.gaierror) and reason.errno == socket.EAI_NONAME:
                 return "broken", "host name does not resolve"
             if method == "HEAD":
                 continue
@@ -203,12 +203,12 @@ def main() -> None:
         for problem in problems:
             print(f"  - {problem}")
         if notes:
-            print(f"{name}: {len(notes)} link(s) could not be verified (the site refuses automated requests)")
+            print(f"{name}: {len(notes)} link(s) could not be verified")
             for note in notes:
                 print(f"  - {note}")
             report += ["## Could not be verified", "",
-                       "These sites refuse automated requests or did not answer; check them by hand "
-                       "if in doubt.", ""] + [f"- {n}" for n in notes] + [""]
+                       "The requests failed or timed out. Check these links by hand if in doubt.",
+                       ""] + [f"- {n}" for n in notes] + [""]
     if args.report:
         Path(args.report).write_text("\n".join(report) + "\n", encoding="utf-8", newline="\n")
     sys.exit(1 if failed else 0)
