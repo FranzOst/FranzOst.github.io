@@ -1,0 +1,5 @@
+# Paper build: scratch output and machine-specific source paths
+_tools/.build/
+_tools/sources.local.toml
+__pycache__/
+.claude/launch.json
