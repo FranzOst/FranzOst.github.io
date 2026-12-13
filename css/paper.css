@@ -107,7 +107,7 @@ figure .centerline { display: flex; justify-content: center; }
 figcaption { font-size: 0.9rem; line-height: 1.45; color: var(--muted-color); margin-top: 0.6rem; text-align: left; }
 figcaption .id { font-weight: 600; color: var(--text-color); }
 .subfigures { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem; }
-figure.subfigure { margin: 0; flex: 0 1 auto; }
+figure.subfigure { margin: 0; flex: 1 1 16rem; min-width: 0; }
 figure.subfigure figcaption { text-align: center; }
 
 /* Tables */
@@ -148,7 +148,9 @@ section.footnotes { margin-top: 3rem; font-size: 0.9rem; line-height: 1.5; }
 @media (max-width: 600px) {
   body { font-size: 16px; }
   .paper-header h1 { font-size: 1.6rem; }
+}
 
+@media screen {
   /* Keep the math baseline and leave room for overhanging glyphs. */
   .mathjax-inline {
     display: inline-flex;

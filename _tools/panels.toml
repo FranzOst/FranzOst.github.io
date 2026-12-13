@@ -1,0 +1,15 @@
+# Paired figures without individual captions in the LaTeX source.
+# Match the published PDF and SVG by filename so captions follow their plots.
+["Transparency.pdf"]
+"D1IAdifferentchi.svg" = { caption = "Weight on private information", alt = "As transparency rises, the weight on private information falls for partially cursed and rational agents and stays constant for fully cursed agents." }
+"EndprecIAdifferentchi.svg" = { caption = "Precision of the aggregative signal", alt = "Precision rises with transparency at all three levels of cursedness, most steeply for fully cursed agents." }
+"TausEff.svg" = { caption = "Information acquisition", alt = "Equilibrium acquisition rises with cursedness, crossing the horizontal efficient benchmark from below." }
+"WGradinchi.svg" = { caption = "Welfare gradient", alt = "As cursedness increases, the welfare gradient for private information falls to zero, the gradient for the aggregative signal rises from zero, and the public signal gradient stays at zero." }
+"UnintuitiveWtau0Nolim.svg" = { caption = "Public signal precision", alt = "Equilibrium welfare falls as the public fundamental signal becomes more precise." }
+"UnintuitiveWcNolim.svg" = { caption = "Cost of information", alt = "Equilibrium welfare falls, then rises, then falls again as the cost of information increases." }
+"Taus.svg" = { caption = "Information acquisition", alt = "Acquisition rises under the dogmatic envelope, dips then rises in the sophisticated case, and peaks near χ = 0.75 in the quasi-Bayesian case." }
+"Loadings.svg" = { caption = "Equilibrium loadings", alt = "Under all three approaches, the weight on private information rises with cursedness, the weight on the aggregative signal falls, and the public signal weight changes little." }
+"CIB.svg" = { caption = "Welfare and cursedness", alt = "Welfare peaks at an intermediate level of cursedness under all three approaches." }
+"Parwelf.svg" = { caption = "Welfare and public signal precision", alt = "As precision rises, quasi-Bayesian welfare falls throughout (right axis). The other two curves fall then turn upward." }
+"InteriorActRegincost.svg" = { caption = "Acquisition and cost", alt = "As cost increases, the shrewd agent stops acquiring information over an intermediate range and resumes at higher costs before stopping again." }
+"TausRinchinormalized.svg" = { caption = "Normalized acquisition and cursedness", alt = "The shrewd agent’s normalized acquisition falls for r = 0.3, rises then falls for r = 0.75, and rises for r = 0.9." }
