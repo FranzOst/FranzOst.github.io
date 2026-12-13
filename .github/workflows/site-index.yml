@@ -1,0 +1,53 @@
+# Regenerates llms.txt and sitemap.xml from index.html whenever the home page,
+# a paper or the CV changes on master, and commits the result if it differs.
+#
+# The HTML versions of the papers are NOT built here: that needs LyX, TeX Live
+# and the paper sources, which live outside this repository. Build them locally
+# with  python _tools/build_paper.py <slug>.
+name: Site index
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - index.html
+      - papers/**
+      - CV_Ostrizek.pdf
+      - _tools/build_site_index.py
+      - .github/workflows/site-index.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-index
+  cancel-in-progress: false
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the sitemap's dates come from the git history
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - run: pip install beautifulsoup4 lxml
+
+      - run: python _tools/build_site_index.py
+
+      - name: Commit the result if it changed
+        run: |
+          git add llms.txt sitemap.xml robots.txt
+          if git diff --cached --quiet; then
+            echo "llms.txt and sitemap.xml are up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Regenerate llms.txt and sitemap.xml"
+          git push
