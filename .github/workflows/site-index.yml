@@ -2,8 +2,8 @@
 # a paper or the CV changes on master, and commits the result if it differs.
 #
 # The HTML versions of the papers are NOT built here: that needs LyX, TeX Live
-# and the paper sources, which live outside this repository. Build them locally
-# with  python _tools/build_paper.py <slug>.
+# and the paper sources, which live outside this repository. They are built
+# locally with build_paper.py, which is kept with the author's other tools.
 name: Site index
 
 on:

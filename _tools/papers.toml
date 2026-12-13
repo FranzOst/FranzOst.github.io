@@ -8,7 +8,8 @@
 #   date      optional, YYYY-MM-DD, overrides the date in the source
 #   engine    optional, "lualatex" or "pdflatex", overrides auto-detection
 #
-# Build with:  python _tools/build_paper.py <slug> [path to .lyx or .tex]
+# The pages are built with build_paper.py, which is kept outside this repository:
+#   python <path>/build_paper.py <slug> [path to .lyx or .tex]
 
 [atom]
 pdf = "atom.pdf"

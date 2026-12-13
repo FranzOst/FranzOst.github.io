@@ -61,7 +61,7 @@ def check_drift() -> tuple[list[str], list[str]]:
         if not (ROOT / pdf).exists():
             problems.append(f"`{pdf}` is missing, but `{slug}` is listed in `_tools/papers.toml`.")
             continue
-        advice = f"Rebuild it with `python _tools/build_paper.py {slug}`."
+        advice = f"Rebuild the HTML version of `{slug}` with build_paper.py."
         if git("status", "--porcelain", "--", pdf) and not git("status", "--porcelain", "--", page):
             problems.append(f"`{pdf}` has uncommitted changes, but `{page}/` does not. {advice}")
             continue

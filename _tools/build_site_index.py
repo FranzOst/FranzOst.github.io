@@ -10,7 +10,8 @@ its <article class="paper"> entries and writes
   sitemap.xml   the home page, the HTML papers and the local PDFs
   robots.txt    allows everything and points to the sitemap (kept if it exists)
 
-Run it after editing index.html. _tools/build_paper.py runs it automatically,
+Run it after editing index.html. The paper build (build_paper.py, kept outside
+this repository) runs it automatically,
 and so does the "Site index" GitHub workflow on every push to master.
 """
 
