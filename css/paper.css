@@ -110,6 +110,13 @@ figcaption .id { font-weight: 600; color: var(--text-color); }
 figure.subfigure { margin: 0; flex: 0 1 auto; }
 figure.subfigure figcaption { text-align: center; }
 
+/* Tables */
+div.tabular { overflow-x: auto; }
+table.tabular { border-collapse: collapse; margin: 0 auto; font-size: 0.95rem; text-align: left; }
+table.tabular td { padding: 0.25rem 0.7rem; }
+table.tabular tr.hline td { padding: 0; }
+table.tabular td p { margin: 0; }
+
 /* Footnotes */
 .footnote-mark a { padding: 0 0.1em; }
 sup { line-height: 0; }
