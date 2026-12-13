@@ -428,6 +428,9 @@ article.paper{
 .paper .links a.slides::before{
 	content:"\f1c7" /* fa-file-powerpoint */
 }
+.paper .links a.html::before{
+	content:"\f15c" /* fa-file-alt */
+}
 .paper .links a[href]:has(i)::before{
 	content:none
 }
