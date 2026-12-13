@@ -3,8 +3,8 @@
 
     python _tools/finish_paper.py atom
 
-The export replaces the whole page. Only a fresh export may record a different
-PDF hash. Rerunning this command on a stale page reports an error.
+The external builder records the PDF hash at export. Verify it before making
+any changes so an old or incomplete export cannot be paired with a new PDF.
 """
 
 import argparse
@@ -26,9 +26,10 @@ def finish(html: str, pdf: Path) -> str:
     end = html.index("</main>", start) + len("</main>")
     main = BeautifulSoup(html[start:end], "lxml").main
     digest = hashlib.sha256(pdf.read_bytes()).hexdigest()
-    if main.has_attr("data-pdf-sha256") and main["data-pdf-sha256"] != digest:
-        raise ValueError(f"{pdf.name} changed. Export the HTML again with build_paper.py first.")
-    main["data-pdf-sha256"] = digest
+    if main.get("data-pdf-sha256") != digest:
+        raise ValueError(
+            f"Missing or outdated hash for {pdf.name}. Export the HTML again with build_paper.py first."
+        )
 
     # TeX4ht can put the empty reference anchor on either side of the display.
     for equation in main.select(".mathjax-equation:not([id])"):
