@@ -1,0 +1,27 @@
+# Papers that have an HTML version. One section per paper; the section name is
+# the slug, and the page is published at papers/<slug>/.
+#
+#   pdf            file name of the PDF in papers/ (required)
+#   authors        list of names in publication order (required)
+#   keywords       list, optional
+#   title          optional, overrides the title in the source
+#   date           YYYY-MM-DD, the version date printed in the PDF. Optional if
+#                  the source states a full date such as "May 6, 2024". Set it
+#                  when the source uses \today or has no \date: otherwise the
+#                  page gets the day of the build.
+#   engine         optional, "lualatex" or "pdflatex", overrides auto-detection
+#   journal, year  optional, given together for a published article
+#   doi            optional, bare DOI such as 10.1234/abcd
+#   published_url  optional, HTTPS, overrides the DOI link
+#
+# Update the published PDF first, then build the same version with the external
+# builder. It records the PDF's SHA-256 on the page and runs finish_paper.py,
+# which verifies that hash and regenerates llms.txt and sitemap.xml.
+#   python <path>/build_paper.py <slug> [path to .lyx or .tex]
+#   python _tools/check_site.py drift internal
+
+[atom]
+pdf = "atom.pdf"
+authors = ["Franz Ostrizek"]
+date = 2026-12-13
+keywords = ["mean-preserving contractions", "extreme points", "exposed points", "bi-pooling", "information design", "Bayesian persuasion", "majorization"]

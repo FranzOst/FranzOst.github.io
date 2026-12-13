@@ -1,0 +1,18 @@
+# Franz Ostrizek
+
+> Franz Ostrizek is an Assistant Professor at Sciences Po specializing in microeconomic theory and behavioral economics. Research focuses on information design, screening mechanisms, and behavioral economics applications.
+
+Home page: https://franzostrizek.com/. Each paper below links first to the version that is easiest to read by machine: an HTML page where one exists, otherwise the PDF. In the HTML pages formulas are LaTeX source, and the numbers of theorems, equations and sections are those of the PDF. The PDF is the reference version.
+
+## Working Papers
+
+- [Vague by Design: Performance Evaluation and Learning from Wages](https://franzostrizek.com/papers/vague.pdf): Why wouldn't a firm gather and use all information about worker performance? This version: Oct 2026.
+- [Acquisition, (Mis)use and Dissemination of Information: The Blessing of Cursedness and Transparency](https://franzostrizek.com/papers/Transparency.pdf): With Elia Sartori. ACM EC '24: Extended Abstract; R&R at the Economic Journal. How does inferential naivete affect information acquisition, information use, and information dissemination? This version: Apr 2026. Also: [ACM EC '24: Extended Abstract](https://dl.acm.org/doi/10.1145/3670865.3673595).
+- [The Noise is in the Mind: Existence of Trading Equilibria with Transparent Prices](https://franzostrizek.com/papers/noise.pdf): With Elia Sartori. ACM EC '26: Extended Abstract. Which biases and misperceptions make financial markets possible? This version: July 2026.
+- [Divisible Atoms: Extreme and Exposed Mean-Preserving Contractions of Arbitrary Priors](https://franzostrizek.com/papers/atom/): What are the extreme points of the set of mean-preserving contractions when the prior has atoms? This version: Dec 2026. Also: [PDF](https://franzostrizek.com/papers/atom.pdf).
+
+## Published and Accepted Papers
+
+- [Screening with Frames: Implementation in Extensive Form](https://franzostrizek.com/papers/screening_with_frames.pdf): With Denis Shishkin. The Review of Economic Studies 90(4), 2042–2082 (2023). How can a principal use framing effects in extensive-form mechanisms? Also: [RES](https://academic.oup.com/restud/article-abstract/90/4/2042/6767832), [ACM EC '21: Extended Abstract](https://dl.acm.org/doi/10.1145/3465456.3467552).
+- [Screening while Controlling an Externality](https://franzostrizek.com/papers/Susceptibility.pdf): With Elia Sartori. Games and Economic Behavior 139, 26-55 (2023). How to price discriminate when agents differ in their payoff-type and their influence on a global externality? Also: [GEB](https://www.sciencedirect.com/science/article/pii/S0899825623000143).
+- [A note on consequentialism in a dynamic Savage framework: a comment on Ghirardato (2002)](https://link.springer.com/article/10.1007/s40505-014-0057-1): With Joachim Hubmer. Economic Theory Bulletin 3(2), 265–269 (2015).
