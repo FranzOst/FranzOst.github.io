@@ -30,3 +30,8 @@ keywords = ["mean-preserving contractions", "extreme points", "exposed points", 
 pdf = "vague.pdf"
 authors = ["Franz Ostrizek"]
 date = 2026-10-05
+
+[transparency]
+pdf = "Transparency.pdf"
+authors = ["Franz Ostrizek", "Elia Sartori"]
+date = 2026-04-08
